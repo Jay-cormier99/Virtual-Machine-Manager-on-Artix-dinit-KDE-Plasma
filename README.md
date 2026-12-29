@@ -79,7 +79,7 @@ An empty list with no errors means the connection works. Open virt-manager and i
 
 ## 8. DNS forwarding (only if VM DNS resolution fails)
 
-Your original playbook forwarded libvirt DNS to 127.0.0.1 (ConnMan). Under KDE Plasma with NetworkManager, nothing is typically listening on 127.0.0.1:53, so do not add that forwarder unless you actually need it. Check first:
+My original playbook forwarded libvirt DNS to 127.0.0.1 (ConnMan) for Mint 23. Under KDE Plasma with NetworkManager, nothing is typically listening on 127.0.0.1:53, so do not add that forwarder unless you actually need it. Check first:
 
     ss -ulnp | grep :53
 
