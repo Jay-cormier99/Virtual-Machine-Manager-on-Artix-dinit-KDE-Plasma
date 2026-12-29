@@ -84,9 +84,8 @@ My original playbook forwarded libvirt DNS to 127.0.0.1 (ConnMan) for Mint 23. U
     ss -ulnp | grep :53
 
 If there's no output, and VMs later fail DNS resolution, edit the network and point the forwarder at a real upstream:
-bash
 
-sudo EDITOR=nano virsh net-edit default
+    sudo EDITOR=nano virsh net-edit default
 
 Inside <network>, before <bridge>, add:
 xml
