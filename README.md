@@ -5,19 +5,16 @@ Virtual Machine Manager on Artix Linux (dinit + KDE Plasma)
 Host reference: ASUS TUF Gaming A16 FA607NU · Ryzen 5 7535HS (AMD-V) · 16 GB RAM
 Init system: Artix Linux dinit 0.23.0
 Desktop: KDE Plasma
-1. Install packages
-bash
+## 1. Install packages
 
-sudo pacman -S qemu-full virt-manager libvirt libvirt-dinit dnsmasq edk2-ovmf bind
+    sudo pacman -S qemu-full virt-manager libvirt libvirt-dinit dnsmasq edk2-ovmf bind
 
-2. Fix the libvirt dinit service
-
+## 2. Fix the libvirt dinit service
 Artix's libvirt-dinit service script has two problems that prevent virt-manager from connecting: it's missing the --config parameter, and it depends on early-modules.target, which can cause startup failure.
-bash
 
-sudo nano /etc/dinit.d/libvirtd
+    sudo nano /etc/dinit.d/libvirtd
 
-Make two changes:
+## Make two changes:
 
     Line 2 — change:
     text
@@ -41,55 +38,50 @@ Make two changes:
 
 
 ## Verify the socket exists (you should see libvirt-sock):
-bash
 
-ls -l /var/run/libvirt/
+    ls -l /var/run/libvirt/
 
-4. Add your user to the libvirt group
-bash
+## 4. Add your user to the libvirt group
 
-sudo usermod -aG libvirt $USER
+    sudo usermod -aG libvirt $USER
 
-Log out and log back in (or reboot) for this to take effect. Confirm with:
-bash
+## Log out and log back in (or reboot) for this to take effect. Confirm with:
 
-groups
+    groups
 
 You should see libvirt in the output.
-5. Configure the default virtual network
-bash
 
-sudo virsh net-autostart default
-sudo virsh net-start default
+## 5. Configure the default virtual network
 
-Verify:
-bash
+    sudo virsh net-autostart default
+    sudo virsh net-start default
 
-sudo virsh net-list --all
+## Verify:
+
+    sudo virsh net-list --all
 
 default should show State: active, Autostart: yes, Persistent: yes.
-6. Firewall rules (if using ufw)
-bash
 
-sudo ufw allow in on virbr0 to any port 67 proto udp
-sudo ufw route allow in on virbr0 out on eth0
-sudo ufw allow in on virbr0 to any port 53 proto udp
-sudo ufw allow in on virbr0 to any port 53 proto tcp
+## 6. Firewall rules (if using ufw)
 
-7. Verify the connection
+    sudo ufw allow in on virbr0 to any port 67 proto udp
+    sudo ufw route allow in on virbr0 out on eth0
+    sudo ufw allow in on virbr0 to any port 53 proto udp
+    sudo ufw allow in on virbr0 to any port 53 proto tcp
+
+## 7. Verify the connection
 
 As a regular user (no sudo):
-bash
 
-virsh -c qemu:///system list --all
+    virsh -c qemu:///system list --all
 
 An empty list with no errors means the connection works. Open virt-manager and it should connect to QEMU/KVM automatically.
-8. DNS forwarding (only if VM DNS resolution fails)
+
+## 8. DNS forwarding (only if VM DNS resolution fails)
 
 Your original playbook forwarded libvirt DNS to 127.0.0.1 (ConnMan). Under KDE Plasma with NetworkManager, nothing is typically listening on 127.0.0.1:53, so do not add that forwarder unless you actually need it. Check first:
-bash
 
-ss -ulnp | grep :53
+    ss -ulnp | grep :53
 
 If there's no output, and VMs later fail DNS resolution, edit the network and point the forwarder at a real upstream:
 bash
@@ -104,18 +96,16 @@ xml
 </dns>
 
 Then restart the network:
-bash
 
-sudo virsh net-destroy default
-sudo virsh net-start default
+    sudo virsh net-destroy default
+    sudo virsh net-start default
 
 Post-reboot verification
 
 After the next reboot, confirm everything persisted:
-bash
 
-sudo dinitctl status libvirtd
-sudo virsh net-list --all
-virsh -c qemu:///system list --all
+    sudo dinitctl status libvirtd
+    sudo virsh net-list --all
+    virsh -c qemu:///system list --all
 
 If libvirtd is STARTED, the network is active with autostart, and virsh returns without errors, the setup is complete.
