@@ -35,10 +35,8 @@ Make two changes:
     # depends-on = early-modules.target
 
 3. Enable and start libvirtd
-bash
-
-sudo dinitctl enable libvirtd
-sudo dinitctl start libvirtd
+   sudo dinitctl enable libvirtd
+   sudo dinitctl start libvirtd
 
 Verify the socket exists (you should see libvirt-sock):
 bash
